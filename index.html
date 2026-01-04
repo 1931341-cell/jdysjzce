@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>九大意识家族量表｜在线测试</title>
+<style>
+  :root{
+    --bg:#f6f7fb;--card:#ffffff;--text:#0f172a;--muted:#64748b;--line:#e5e7eb;
+    --accent:#22c55e;--accent2:#3b82f6;--danger:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    margin:0;background:var(--bg);color:var(--text);
+  }
+  .container{max-width:720px;margin:0 auto;padding:16px 14px 28px}
+  .card{
+    background:var(--card);border-radius:16px;padding:18px 18px 16px;
+    box-shadow:0 10px 28px rgba(0,0,0,.08);
+  }
+  h1{margin:6px 0 6px;text-align:center;font-size:20px;letter-spacing:.5px}
+  .sub{margin:0 0 12px;text-align:center;color:var(--muted);font-size:13px;line-height:1.4}
+  .progress{height:10px;background:#e9eef7;border-radius:999px;overflow:hidden;margin:14px 0 16px}
+  .progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#16a34a);transition:width .25s ease}
+  .qnum{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .question{font-size:18px;line-height:1.5;margin-bottom:12px;font-weight:700}
+  .options{display:grid;grid-template-columns:1fr;gap:10px}
+  .options button{
+    width:100%;padding:14px 14px;font-size:16px;border-radius:14px;border:1px solid var(--line);
+    background:#fafafa; text-align:left;line-height:1.35;
+  }
+  .options button .scale{display:inline-block;min-width:30px;font-weight:900}
+  .options button.selected{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.55)}
+  .options button.selected .scale{color:var(--accent)}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+  .nav button{flex:1;padding:12px 14px;font-size:15px;border:none;border-radius:12px;background:#0f172a;color:#fff}
+  .nav button.secondary{background:#334155}
+  .nav button:disabled{opacity:.45}
+  .hint{margin-top:10px;color:var(--muted);font-size:12px;text-align:center}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 0}
+  .pill{font-size:12px;color:#0f172a;background:#eef2ff;border:1px solid #e0e7ff;padding:6px 10px;border-radius:999px}
+  .danger{background:#fff1f2;border-color:#ffe4e6;color:#9f1239}
+  .footer{margin-top:14px;display:flex;gap:10px}
+  .footer button{flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:14px}
+  .footer button.primary{background:var(--accent2);border:none;color:#fff}
+
+  /* results */
+  #resultCard{display:none}
+  .r-title{font-size:18px;font-weight:800;margin:6px 0 2px}
+  .r-sub{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.4}
+  .bars{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}
+  .barrow{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:14px;padding:10px 10px}
+  .barrow .rowhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .barrow .name{font-weight:800}
+  .barrow .score{color:var(--muted);font-size:12px}
+  .meter{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:8px}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent2),#60a5fa);transition:width .4s ease}
+  details{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+  details summary{cursor:pointer;font-weight:800}
+  .intro{white-space:pre-wrap;color:#0f172a;line-height:1.55;margin-top:8px}
+  .small{color:var(--muted);font-size:12px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card" id="testCard">
+    <h1>九大意识家族量表｜在线测试</h1>
+    <p class="sub">按感觉作答：1（非常不同意）～ 5（非常同意）。点选分数后将自动进入下一题；也可用「上一题 / 下一题」返回。</p>
+
+    <div class="topbar">
+      <div class="pill" id="donePill">已完成：0 / 54</div>
+      <div class="pill danger" id="revPill">提示：第 34、44 题为反向计分</div>
+    </div>
+
+    <div class="progress"><div class="progress-bar" id="bar"></div></div>
+    <div id="qbox"></div>
+
+    <div class="nav">
+      <button class="secondary" id="prevBtn" onclick="prev()">上一题</button>
+      <button id="nextBtn" onclick="next()">下一题</button>
+    </div>
+
+    <div class="footer">
+      <button onclick="jumpToFirstEmpty()">跳到未作答</button>
+      <button class="primary" id="submitBtn" onclick="submitTest()">提交并查看结果</button>
+    </div>
+
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <div class="card" id="resultCard">
+    <h1>测试结果</h1>
+    <div id="topResult"></div>
+    <div class="bars" id="bars"></div>
+    <div id="intros"></div>
+
+    <p class="small" style="margin-top:12px">
+      计分规则：每题 1～5 分；第 34、44 题为反向计分（内部自动转换），其余题目为正向计分。
+    </p>
+
+    <div class="footer">
+      <button onclick="backToTest()">返回修改答案</button>
+      <button class="primary" onclick="resetAll()">重新开始</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = ["有机会的话，我希望可以开创一个新的组织。", "我喜欢从事各种层面的教学工作。", "我对于身体的或心理的疗愈工作有兴趣。", "我喜欢改变情势（事情卡住的时候，我会想办法动一动）。", "我对于灵修或探索内在经验有兴趣。", "我喜欢跟朋友相处，也喜欢一个人独处。", "我运动是为了享受那种畅快感受，不是怕生病而运动。", "我能看见孩子的卓越特征，并鼓励孩子发展天赋。", "我会自然而然地想和人分享一些观念想法。", "在团体中，我擅长把各种不同想法统整起来。", "我认为前人的做事方法一定有它的道理在。", "我相信身体或心理的创伤都有疗愈的可能性。", "对于世界如何运作，我似乎可以预见一个更好的未来。", "我很容易理解灵性的认知。", "比起循规蹈矩，我喜欢按照自己的方式做事情。", "我喜欢锻炼身体，并超越身体的极限，这带给我畅快的感受。", "比起和人群接触，我更喜爱家庭生活，尤其和孩子相处。", "不管何时何地，和人分享观念想法，会让我有喜悦和成就感。", "在组织里，我会思考如何让团体运作更顺畅。", "我擅长把知识或技能教给别人。", "不论我现在工作为何，我似乎可以疗愈或支持日常生活的人事物。", "我关心各种不公不义的社会议题。", "我试着找寻真理。", "我的兴趣广泛，好奇心强，大自然的一切使我感到新奇。", "比起静态的活动，我爱好从事和身体有关的活动。", "照顾孩子或和孩子相处，能够令我感到快乐和满足。", "我乐于和人分享一些观念想法。", "比起专门技术人员，我更喜欢成为管理者。", "我以忠实严谨的方式学习各种知识或技能。", "我试着以各种方式帮助他人或动植物。", "比起遵循原有规则，我更希望创造新的规则。", "比起外在世界，我更关心内在世界的探索。", "但凡和艺术有关的事物，都容易吸引我的注意，并投入参与。", "我不喜欢运动。", "我相信每个生命都有与生俱来的天赋。", "比起固定在一个地点工作，我更喜欢到处旅行工作。", "我擅长赋予人符合他们能力的工作。", "比起创造新概念，我更喜欢传承原有的知识和概念。", "自我疗愈的过程，使我有能力帮助他人。", "为了维持个人信念，我愿意冒险。", "心灵上的修行可以帮助我，使我的生命更美好。", "我喜欢从事创作和艺术有关的事物，例如：画画、写作。", "学习用身体表达，是容易且开心的，例如：跳舞、打球、戏剧表演。", "我不会因为照顾孩子而牺牲自己（即使需要付出，我也会保留自己的需要与界线）。", "赚钱是容易的。", "我具有领袖的特质。", "我忠于传统的技艺、艺术或知识。", "我容易使他人觉得他们自己很好。", "我无法坐着，眼睁睁看着错误发生。", "有时候我不太关心别人是否真的了解我的内在世界。", "我认识的人当中，都说我在情感上与他有共鸣和共感的能力。", "我偏好和身体有关的工作，例如：运动员、模特儿、舞蹈。", "与其教导孩子要成为和善、幽默及慈悲的人，不如身教作为榜样。", "关于选择职业，我感兴趣于销售、传播观念、与人交际的工作。"];
+const FAMILIES = {"格拉瑪大": [1, 10, 19, 28, 37, 46], "蘇馬菲": [2, 11, 20, 29, 38, 47], "度莫": [3, 12, 21, 30, 39, 48], "佛德": [4, 13, 22, 31, 40, 49], "米爾伍梅特": [5, 14, 23, 32, 41, 50], "祖里": [7, 16, 25, 34, 43, 52], "柏萊汀": [8, 17, 26, 35, 44, 53], "依爾達": [6, 18, 27, 36, 45, 54], "蘇馬利": [9, 15, 24, 33, 42, 51]};
+const INTROS = {"格拉瑪大": "他們的組織傾向可以在人生的任何領域表現出來。\n是一群善於建立社會體系的人\n如擅於組織、企業之創辦人、政治家、具創造性的\n舉例來說，他們是藝術學校的背後支柱，但本身可能並非藝術家。\n他們也許設立學院，但他們可以是也可以不是學者。", "蘇馬菲": "他們通常是傳統主義者，部分也許極端聰明，在某個領域裡頗有天賦。\n主要天賦是教學，把他們的知識或別人的知識傳下去，傳遞知識。\n他們與人的關係是很好的。他們教學，卻不會創造性的改變其內容。\n舉例來說，許多音樂或繪畫教師屬於這種家族。如：孔子。\n他們的教學方式，往往是開啟蘇馬利發揮創造力的部分，\n蘇馬菲和格拉瑪大（組織性的系統）及 蘇馬利（創造性的藝術家）有相等的關係，處在兩者之間。", "度莫": "不論行業為何，主要意識是熱心於醫治。天賦為療癒\n如醫生、護士、通靈者、社工人員、心理學家、藝術家、宗教家。\n即使他們在生產線上工作，散發出的氣質就會治癒到他人的身心。\n舉例來說，一個修車廠的修車工人對顧客會有一種醫治的效果，而他所修理的可不只是汽車而已。\n也可能出現為政客，以精神性的方式醫治國家的傷口。\n任何一種的藝術家，若他主要的工作是要幫助人時，也屬於這個範疇。\n你會發現一些國家元首，尤其是在過去一些貴族家庭的成員也屬於這個集團。", "佛德": "他們可以在任何領域裡工作。主要意識是改革現狀。\n他們有極佳的預知能力。是個了不起搞活動者。\n他們仿佛能感知未來的動態或一個概念、觀念或結構的方向。\n以傳統的說法，他們也許是了不起的搞活動的人，及革命分子，\n或者他們可能看起來像是不實際的夢想者。\n一般而言，他們提供了一個非常具創造性的服務，\n因為社會與政府組織常常會變得停滯不前，\n而不再滿足所涉及的一大群人之目的。\n當然，這個家族的成員也可能創始宗教性的革命。\n他們只懷著一個目的：去改變他們主要興趣所在的不論是什麼領域的現狀。\n他們幾乎運作為一個具創造性的制衡體系。", "米爾伍梅特": "他們是真正的天真無邪，並且有靈性，精力都是以一種向內的方式為導向，\n屬於這個家族的人不會居於任何的權威地位，生活步調緩慢。\n他們無意對別人解釋他們的內在活動。\n他們通常選擇具有較緩慢的生活步調之較下工業化的國家。\n這些人可能完全不為人所知，\n他們簡單、直接且孩子氣的言行，而可能顯得愚笨。\n他們根本就不在意一般的習俗。\n就一般認知而言，他們像是在知性上是未開發的，\n這是因為他們並不把他們的聰明導向物質的焦點。\n以你們的說法，他們都是原始人。\n然而，他們是卓越的父母，他們是深深的涉足于自然裡，\n他們比大多數其它人更是與心靈極度調合一致的。\n他們的私人經驗常常是最具冒險性的一種，\n他們有助於滋育人類的心靈。\n為神秘主義者，神秘的滋育人類之心靈。", "祖里": "這些人是運動家，在不論什麼領域他們都專心於使身體的能力臻于完美，\n那在其他人通常是止於淺嘗的。主要是涉及身體活動的實現。\n他們是身體上的模範，透過身體本身的美、速度、高貴及演出來表現的。\n透過身體藝術及表演傳遞能量，經營表演，模特兒，作為畫家或作家的模特兒。\n他們常常出現在文明的開端，透過身體“藝術”及表演傳遞他們的能量。", "柏萊汀": "他們是最適合作為父母親，天生對人有很高的同理心，喜歡鼓勵孩子，\n天生對孩子有有健康的照顧，對養育健康快樂的下一代有非常多的興趣。\n天生對靈魂的創造力會讓下一代青出於藍，扮演引導孩子的能力。\n這些人常常有許多孩子，他們有能力製造卓越的孩子。\n這些孩子有聰明的頭腦、健康的身體及強烈的清晰情感。\n他們擁有某些會使得在基因裡的“負面密碼”無效的特性。\n他們通常是非常健康的人，與這個家族的人結婚能自動結束遺傳的弱點。\n他們擁有一種迷人的自發性，\n他們創造性的能力都用在家庭團體以及孩子上。\n這些父母非古板，盲目的順從習俗，是視家庭生活為一種藝術的人，視孩子們為血肉做成的傑作。\n他們不會過度保護照顧來吞噬他們的後代，卻會快樂的把他們的孩子帶出到世界裡。\n幾乎在任何行業裡你都會發現柏萊汀家族的良好分子，平均的分佈在地球上，並且在所有的國家裡。\n他們主要的關懷會是在具體的家庭單位上。\n他們最像蘇馬利，同樣對藝術的愛好。\n他們通常會尋找相當穩定的社會狀況，在其中生養他們的孩子，\n就如蘇馬利會找同樣情況來製作他們的藝術一樣。\n不過，他們為孩子們要求某程度的自由，概念有助於創始那些社會的變遷。\n一個大的不同在於蘇馬利主要是與創造性及藝術打交道，而常常把家庭生活放在次要地位，\n然而，這個家族則把下一代想作是活的藝術品：其他的每件事都從屬於那“理想”之下。", "依爾達": "世代以來，他們在各處出現，他們也是海盜及奴隸。\n他們的特點常常是那些愛冒險之人的特點。\n是一群活潑、多話、有想像力、愛冒險，可親的人。\n他們可能是四海為家的人，而且常常很有錢，所以經常的旅行是可能的。\n主要是在從事概念、產品、社會與政治觀念之交換與交流的偉大遊戲。\n藉由商品的交換達到文化的傳播交流。他們都是種子的攜帶者。\n由“交換者”組成的，把他們的想法由一個國家帶到另一個，混合文化、宗教、心態及政治結構。\n他們是旅行家、探險家、商人、傳教士及水手。許多推銷員、外交家可能是屬於這個範疇。\n也常是改革運動的成員。如十字軍東征、絲路交流，都是這類靈魂的創造。\n十字軍東征涉及了這個家族的偉大運動，在其間貿易與商業以及政治理念的交換遠比其宗教面重要多了。\n這些人也許是藝術的欣賞者，但通常是為了其商業價值。\n現在，你們常常可以在政府部門裡找到他們，涉及旅行或金融的領域。\n他們常常喜歡密謀。總而言之，他們混合風俗。", "蘇馬利": "給人類提供文化的、心靈的與藝術的傳承\n蘇馬利常常為人類提供一個文化的、靈性的或藝術性的傳承。\n文藝復興來自此家族的創造，\n喜歡在春天出生，愛好自由，喜歡從無到有的創造。\n與大自然有神祕的聯繫感、喜愛創造性遊戲、熱衷藝術、\n他們不喜歡作任何大商業組織的成員，不會倡導以暴力推翻政府或習俗，\n天生的改革者，心靈是由他們組成的、具有在情感上與別人共鳴及共感的才能。\n蘇馬利天生就是好玩發明家，而且比較不受拘束的。\n不過，他們是沒耐性的。他們不喜歡在生產線上。\n我們可以在藝術界及比較不傳統的科學界裡找到他們。\n蘇馬利是一種心態，一種存在的傾向。\n他們不是鬥士，通常他們也不會宣導以暴力推翻政府或習俗。\n他們相信自然發生的改變之創造性。\n他們很少是隨俗者，所以他們常常是文化的地下組織之一部分。\n一個蘇馬利非常不喜歡作任何大商業組織的一個成員，\n尤其是如果那工作涉及了習慣性或令人厭倦的例行工作的話。\n他們喜歡玩味細節或把它們用在創造性的目的上。\n他們為了那個理由，常常從一個工作或職業換到另一個。\n如果你開始審察你自己的天性，而直覺的感覺你是一個蘇馬利的話，\n那麼，你應該找一個你可以用你發明才能的位置。\n舉例來說，蘇馬利很喜歡理論數學，但卻會是個淒慘的記帳員。\n在藝術界，畢卡索是一個蘇馬利。\n演藝圈內的人許多是蘇馬利。\n你很少在政界找到他們。他們通常不是歷史學家。\n他們很少在有組織的宗教內佔有一席之地。\n可是，因為他們自力更生的天性，你可以發現他們身為農夫，直覺的耕作土地。\n他們平均分佈在兩性裡。\n不過，在你們的社會裡，在男人中的蘇馬利特質直到最近以前都多少為人所蔑視。"};
+const REVERSE = new Set([34, 44]); // 题号（1-based）
+const MAX_PER_FAMILY = 30; // 每家族 6题 * 5分
+
+let idx = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+
+const scaleLabels = {
+  1: "非常不同意", 2:"不同意", 3:"一般", 4:"同意", 5:"非常同意"
+};
+
+function render(){
+  const qbox = document.getElementById('qbox');
+
+  qbox.innerHTML = `
+    <div class="qnum">第 ${idx+1} / ${QUESTIONS.length} 题</div>
+    <div class="question">${QUESTIONS[idx]}</div>
+    <div class="options">
+      ${[1,2,3,4,5].map(n => `
+        <button onclick="choose(${n})" class="${answers[idx]===n ? 'selected' : ''}">
+          <span class="scale">${n}</span>（${scaleLabels[n]}）
+        </button>
+      `).join('')}
+    </div>
+  `;
+
+  // progress
+  document.getElementById('bar').style.width = ((idx+1) / QUESTIONS.length * 100) + '%';
+
+  // done
+  const doneCount = answers.filter(x => x !== null).length;
+  document.getElementById('donePill').textContent = `已完成：${doneCount} / ${QUESTIONS.length}`;
+
+  // reverse hint
+  const qNo = idx + 1;
+  const hint = document.getElementById('hint');
+  if (REVERSE.has(qNo)){
+    hint.textContent = `当前是第 ${qNo} 题（反向计分题：系统会自动反向换算）。`;
+  } else {
+    hint.textContent = "";
+  }
+
+  // nav state
+  document.getElementById('prevBtn').disabled = (idx === 0);
+  document.getElementById('nextBtn').disabled = (idx === QUESTIONS.length - 1);
+
+  // submit enable
+  document.getElementById('submitBtn').disabled = (doneCount !== QUESTIONS.length);
+}
+
+function choose(n){
+  answers[idx] = n;
+  if (idx < QUESTIONS.length - 1) idx += 1; // ✅ 自动下一题
+  render();
+}
+
+function next(){ if (idx < QUESTIONS.length - 1) idx += 1; render(); }
+function prev(){ if (idx > 0) idx -= 1; render(); }
+
+function jumpToFirstEmpty(){
+  const i = answers.findIndex(x => x === null);
+  if (i >= 0) { idx = i; render(); }
+}
+
+function scoreOf(qNo, raw){
+  // qNo is 1-based
+  if (raw === null) return null;
+  if (REVERSE.has(qNo)) return 6 - raw; // 反向计分：1<->5, 2<->4, 3不变
+  return raw;
+}
+
+function computeScores(){
+  const scored = answers.map((a,i)=>scoreOf(i+1,a));
+  const results = {};
+  for (const [name, items] of Object.entries(FAMILIES)){
+    let sum = 0;
+    for (const qNo of items) sum += scored[qNo-1];
+    results[name] = sum;
+  }
+  return results;
+}
+
+function submitTest(){
+  const doneCount = answers.filter(x => x !== null).length;
+  if (doneCount !== QUESTIONS.length){ jumpToFirstEmpty(); return; }
+
+  const scores = computeScores();
+  const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+
+  const top1 = sorted[0];
+  const top2 = sorted[1];
+
+  document.getElementById('topResult').innerHTML = `
+    <div class="r-title">你的主要意识家族：${top1[0]}</div>
+    <p class="r-sub">分数：${top1[1]} / ${MAX_PER_FAMILY}　（第二名：${top2[0]}，${top2[1]} 分）</p>
+  `;
+
+  // bars
+  const bars = document.getElementById('bars');
+  bars.innerHTML = "";
+  for (const [name, val] of sorted){
+    const pct = Math.round((val / MAX_PER_FAMILY) * 100);
+    const row = document.createElement('div');
+    row.className = 'barrow';
+    row.innerHTML = `
+      <div class="rowhead">
+        <div class="name">${name}</div>
+        <div class="score">${val} / ${MAX_PER_FAMILY}</div>
+      </div>
+      <div class="meter"><div class="fill" style="width:${pct}%"></div></div>
+    `;
+    bars.appendChild(row);
+  }
+
+  // intros (top1/top2)
+  const intros = document.getElementById('intros');
+  intros.innerHTML = "";
+  for (const [name] of [top1, top2]){
+    const d = document.createElement('details');
+    d.open = true;
+    d.innerHTML = `
+      <summary>${name}｜家族简介（点击可收起）</summary>
+      <div class="intro">${(INTROS[name] || "（未提供简介文本）")}</div>
+    `;
+    intros.appendChild(d);
+  }
+
+  // switch views
+  document.getElementById('testCard').style.display = "none";
+  document.getElementById('resultCard').style.display = "block";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function backToTest(){
+  document.getElementById('resultCard').style.display = "none";
+  document.getElementById('testCard').style.display = "block";
+  window.scrollTo({top:0, behavior:"smooth"});
+  render();
+}
+
+function resetAll(){
+  idx = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  document.getElementById('resultCard').style.display = "none";
+  document.getElementById('testCard').style.display = "block";
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+render();
+</script>
+</body>
+</html>
